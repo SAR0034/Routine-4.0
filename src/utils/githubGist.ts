@@ -1,0 +1,6 @@
+import type { GistConfig } from '../types';
+import { allSoafaData } from './backup';
+const GIST_API = 'https://api.github.com/gists';
+export async function syncToGist(token: string, gistId: string) { const response = await fetch(`${GIST_API}/${gistId}`, { method: 'PATCH', headers: { Authorization: `token ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ files: { 'soafa-data.json': { content: JSON.stringify(allSoafaData(), null, 2) } } }) }); if (!response.ok) throw new Error('Sync failed'); }
+export async function createGist(token: string) { const response = await fetch(GIST_API, { method: 'POST', headers: { Authorization: `token ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ description: 'SOAFA Routine Backup', public: false, files: { 'soafa-data.json': { content: JSON.stringify(allSoafaData(), null, 2) } } }) }); if (!response.ok) throw new Error('Invalid token'); const data = await response.json(); return data.id as string; }
+export async function gistSync(config: GistConfig) { const id = config.gistId || await createGist(config.token); await syncToGist(config.token, id); return { ...config, gistId: id, lastSync: new Date().toISOString() }; }

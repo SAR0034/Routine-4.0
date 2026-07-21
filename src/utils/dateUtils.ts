@@ -1,0 +1,11 @@
+export const pad = (n: number) => String(n).padStart(2, '0');
+export const dateKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+export const fromKey = (key: string) => new Date(`${key}T12:00:00`);
+export const addDays = (key: string, n: number) => { const d = fromKey(key); d.setDate(d.getDate() + n); return dateKey(d); };
+export const startOfWeek = (key: string) => { const d = fromKey(key); const offset = (d.getDay() + 6) % 7; d.setDate(d.getDate() - offset); return dateKey(d); };
+export const weekDates = (start: string) => Array.from({ length: 7 }, (_, i) => addDays(start, i));
+export const fmtDay = (key: string) => new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }).format(fromKey(key)).toUpperCase();
+export const fmtShort = (key: string) => new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).format(fromKey(key));
+export const fmtTime = (time?: string | number) => { if (!time || typeof time !== 'string') return '—'; const [h, m] = time.split(':').map(Number); const suffix = h >= 12 ? 'PM' : 'AM'; return `${((h + 11) % 12) + 1}:${pad(m)} ${suffix}`; };
+export const monthName = (d: Date) => new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' }).format(d).toUpperCase();
+export const isoWeekKey = (key: string) => { const d = fromKey(key); const target = new Date(d.valueOf()); const day = (d.getDay() + 6) % 7; target.setDate(target.getDate() - day + 3); const firstThursday = new Date(target.getFullYear(), 0, 4); const week = 1 + Math.round(((target.getTime() - firstThursday.getTime()) / 86400000 - 3 + ((firstThursday.getDay() + 6) % 7)) / 7); return `${target.getFullYear()}-${pad(week)}`; };
